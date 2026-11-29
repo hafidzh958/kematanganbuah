@@ -2,6 +2,7 @@ from pathlib import Path
 import json
 import math
 
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 import torch
@@ -29,6 +30,37 @@ def tighten_crop(crop, inset=0.06):
     if w - 2 * dx < 24 or h - 2 * dy < 24:
         return crop
     return crop.crop((dx, dy, w - dx, h - dy))
+
+
+def hsv_color_ratios(crop):
+    """Hitung rasio piksel hijau, kuning, oranye/merah, dan gelap pada area tengah buah."""
+    center = tighten_crop(crop, 0.12).convert("RGB")
+    rgb = np.asarray(center, dtype=np.uint8)
+    if rgb.size == 0:
+        return 0.0, 0.0, 0.0, 0.0
+
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+    h, s, v = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
+
+    green_ratio = float(np.mean((h >= 36) & (h <= 90) & (s >= 45) & (v >= 30)))
+    yellow_ratio = float(np.mean((h >= 19) & (h <= 34) & (s >= 75) & (v >= 100)))
+    orange_red_ratio = float(np.mean(((h <= 18) | (h >= 165)) & (s >= 60) & (v >= 45)))
+    dark_ratio = float(np.mean(v <= 80))
+    return green_ratio, yellow_ratio, orange_red_ratio, dark_ratio
+
+
+def hsv_ripeness_hint(crop, fruit):
+    """Hitung penyeimbang probabilitas kematangan berbasis rasio warna HSV pada area tengah buah."""
+    hint = np.zeros(3, dtype=np.float32)
+    green_ratio, yellow_ratio, orange_red_ratio, dark_ratio = hsv_color_ratios(crop)
+
+    if fruit == "pisang":
+        if yellow_ratio >= 0.35 and 0.015 <= dark_ratio <= 0.45 and green_ratio < 0.18 and orange_red_ratio < 0.35:
+            hint[2] = 0.18
+    elif fruit in ("mangga", "tomat"):
+        if green_ratio > 0.65:
+            hint[0] = 0.18
+    return hint
 
 
 def banana_body_crops(crop):
@@ -64,7 +96,7 @@ def bounds(box, size):
     return b if area(b) else None
 
 
-def boxes_adjacent(a, b, pad_ratio=0.14):
+def boxes_adjacent(a, b, pad_ratio=0.10):
     """Cek apakah dua kotak beririsan atau bersentuhan (untuk menggabungkan potongan satu sisir pisang)."""
     wa, ha = a[2] - a[0], a[3] - a[1]
     wb, hb = b[2] - b[0], b[3] - b[1]
@@ -107,9 +139,10 @@ class Engine:
             raise ValueError("Urutan atau nama kelas buah berbeda dari ekspor proyek.")
         self.stage_index = {f: [names.index(f + "_" + s.replace(" ", "_")) for s in STAGES] for f in FRUITS}
 
-    def _run_yolo_pass(self, image, conf=0.10, imgsz=640, rescue=False):
+    def _run_yolo_pass(self, image, conf=0.12, imgsz=640, rescue=False):
         args = dict(YOLO_ARGS, imgsz=imgsz)
-        result = self.yolo.predict(source=image, conf=conf, classes=None, **args)[0]
+        classes = None if rescue else [0, 1, 2]
+        result = self.yolo.predict(source=image, conf=conf, classes=classes, **args)[0]
         if tuple(result.orig_shape) != (image.height, image.width):
             raise ValueError("Koordinat YOLO berbeda dari ukuran foto.")
         found = result.boxes.cpu().numpy()
@@ -122,17 +155,16 @@ class Engine:
                 ratio = area(box) / img_area
                 if rescue and not (0.02 <= ratio <= 0.65):
                     continue
-                if not rescue and fruit == "tomat" and score < np.float32(0.15):
-                    continue
                 rows.append(dict(xyxy=box, jenis_yolo=fruit, skor_yolo=float(score),
-                                 pendamping=0.0, sumber="YOLO", pass_penyelamat=rescue))
+                                 pendamping=0.0, sumber="FALLBACK" if rescue else "YOLO",
+                                 pass_penyelamat=rescue))
         if rescue:
             rows.sort(key=lambda r: r["skor_yolo"], reverse=True)
             rows = rows[:4]
         return rows
 
     def yolo_candidates(self, image, camera=False):
-        rows = self._run_yolo_pass(image, conf=0.10, imgsz=640, rescue=False)
+        rows = self._run_yolo_pass(image, conf=0.12, imgsz=640, rescue=False)
         if not rows and not camera:
             rows = self._run_yolo_pass(image, conf=0.045, imgsz=960, rescue=True)
         return rows
@@ -140,13 +172,13 @@ class Engine:
     def mango_candidates(self, image, raw, camera=False):
         original = sorted((r for r in raw if r["jenis_yolo"] == "mangga"), key=lambda r: -r["skor_yolo"])
         if camera:
-            return [dict(p) for p in original if p["skor_yolo"] >= 0.14]
+            return [dict(p) for p in original if p["skor_yolo"] >= 0.12]
 
         if any(p.get("pass_penyelamat") for p in original):
             return [dict(p) for p in original]
 
-        if original and original[0]["skor_yolo"] >= 0.55:
-            return [dict(p) for p in original if p["skor_yolo"] > 0.22]
+        if len(original) >= 2 and original[0]["skor_yolo"] >= 0.55:
+            return [dict(p) for p in original if p["skor_yolo"] >= 0.12]
 
         result = self.yolo.predict(source=image, conf=0.12, classes=[1], **dict(YOLO_ARGS, imgsz=896))[0]
         boxes = result.boxes.cpu().numpy()
@@ -163,14 +195,14 @@ class Engine:
             if overlap >= 0.40:
                 used.add(j)
                 other = large[j]
-                if p["skor_yolo"] > 0.22:
+                if p["skor_yolo"] >= 0.12:
                     selected.append(dict(p, score_confirmation_mangga=other["skor_yolo"]))
-                elif other["skor_yolo"] >= 0.30:
+                elif other["skor_yolo"] >= 0.18:
                     selected.append(dict(other, resolusi_tinggi_saja=True))
-            elif p["skor_yolo"] > 0.22:
+            elif p["skor_yolo"] >= 0.12:
                 selected.append(dict(p))
         for j, o in enumerate(large):
-            if j not in used and o["skor_yolo"] >= 0.32:
+            if j not in used and o["skor_yolo"] >= 0.18:
                 selected.append(dict(o, resolusi_tinggi_saja=True))
         return selected
 
@@ -191,7 +223,7 @@ class Engine:
                     match[1]["sumber"] = "dua detektor"
             else:
                 rows.append(dict(xyxy=box, jenis_yolo="pisang", skor_yolo=None, pendamping=float(score),
-                                 sumber="detektor pisang"))
+                                 sumber="FALLBACK"))
         clean = []
         for r in rows:
             if face_match(r["xyxy"], faces):
@@ -221,11 +253,14 @@ class Engine:
 
     def grade(self, fruit, p, context_p, crop, feature):
         indices = self.stage_index[fruit]
+        hint = hsv_ripeness_hint(crop, fruit)
         tight, wide = p[indices], context_p[indices]
-        stage = stable_stage(tight, 0.45, 0.08)
 
         if fruit == "tomat":
-            return STAGES[stage] if stage is not None and p.argmax() == indices[stage] else None
+            p_adj = p.copy()
+            p_adj[indices] += hint
+            stage = stable_stage(p_adj[indices], 0.45, 0.08)
+            return STAGES[stage] if stage is not None and p_adj.argmax() == indices[stage] else None
 
         t_sub = tight / max(1e-6, float(tight.sum()))
         w_sub = wide / max(1e-6, float(wide.sum()))
@@ -238,13 +273,13 @@ class Engine:
                     blend = 0.30 * pred + 0.70 * average
                 else:
                     blend = 0.55 * pred + 0.45 * average
-                idx = stable_stage(blend, 0.44, 0.07)
+                idx = stable_stage(blend + hint, 0.44, 0.07)
                 if idx is not None:
                     return STAGES[idx]
-                special = stable_stage(pred, 0.48, 0.08)
+                special = stable_stage(pred + hint, 0.48, 0.08)
                 if special is not None:
                     return STAGES[special]
-            idx = stable_stage(average, 0.46, 0.08)
+            idx = stable_stage(average + hint, 0.46, 0.08)
             return STAGES[idx] if idx is not None else None
 
         if fruit == "pisang":
@@ -260,23 +295,23 @@ class Engine:
             elif self.banana_stage is not None:
                 inner_feat = self.vision.features([body_crops[-1]])[0]
                 probs_list.append(self.banana_stage.predict(inner_feat[None])[0])
-            blend = np.mean(probs_list, axis=0)
+            blend = np.mean(probs_list, axis=0) + hint
             idx = stable_stage(blend, 0.42, 0.06)
             if idx is not None:
                 return STAGES[idx]
 
-        idx = stable_stage(average, 0.48, 0.10)
-        if idx is not None and int(t_sub.argmax()) == int(w_sub.argmax()) == idx:
+        idx = stable_stage(average + hint, 0.48, 0.10)
+        if idx is not None and int((t_sub + hint).argmax()) == int((w_sub + hint).argmax()) == idx:
             return STAGES[idx]
         return None
 
     def resolve_fruit_and_accept(self, row, type_p, mobile_p, crop, camera):
-        fruit = row["jenis_yolo"]
-        d = row["skor_yolo"] or 0.0
-        latar_limit = 0.86 if camera else 0.88
+        fruit = row.get("jenis_yolo")
+        d = row.get("skor_yolo") or 0.0
+        latar_limit = 0.45
 
         if row.get("pass_penyelamat"):
-            if is_blurry_background(crop, threshold=28.0):
+            if is_blurry_background(tighten_crop(crop, 0.15), threshold=28.0):
                 return None
             best_idx = int(type_p[:3].argmax())
             best_fruit = FRUITS[best_idx]
@@ -286,20 +321,38 @@ class Engine:
                 return best_fruit
             return None
 
-        # Koreksi silang tomat <-> mangga TANPA batas skor YOLO atas (mengatasi mangga oranye oval)
-        if fruit == "tomat":
-            mango_q = float(type_p[1])
-            tomato_q = float(type_p[2])
-            mobile_top = self.names[int(mobile_p.argmax())]
-            mango_support = float(mobile_p[self.stage_index["mangga"]].sum())
-            tomato_support = float(mobile_p[self.stage_index["tomat"]].sum())
-            if (
-                (mango_q >= 0.28 and mango_q > tomato_q)
-                or (mango_support >= 0.42 and mango_support > tomato_support)
-                or (mobile_top.startswith("mangga_") and mango_q >= 0.20)
-                or (mango_q + mango_support >= 0.70 and mango_q > tomato_q * 0.80)
-            ):
-                fruit = "mangga"
+        if float(type_p[3]) >= latar_limit or (int(type_p.argmax()) == 3 and float(type_p[3]) >= 0.42):
+            return None
+
+        if d < 0.45 and is_blurry_background(tighten_crop(crop, 0.15), threshold=28.0):
+            return None
+
+        supports = [float(mobile_p[self.stage_index[f]].sum()) for f in FRUITS]
+        mobile_top = self.names[int(mobile_p.argmax())]
+
+        # Tolak kandidat non-YOLO kecuali CropHead >= 0.75 DAN MobileNet kelas sama >= 0.70
+        if not fruit or row.get("skor_yolo") is None or fruit not in FRUITS:
+            best_idx = int(type_p[:3].argmax())
+            best_fruit = FRUITS[best_idx]
+            if (float(type_p[best_idx]) >= 0.75
+                    and mobile_top.startswith(best_fruit + "_")
+                    and float(mobile_p.max()) >= 0.70):
+                return best_fruit
+            return None
+
+        green_ratio, _, _, _ = hsv_color_ratios(crop)
+        if d < 0.35 and green_ratio > 0.70 and mobile_top.endswith("_setengah_matang"):
+            return None
+
+        # Koreksi silang dua arah jika CropHead dan MobileNet sepakat pada buah alternatif
+        orig_idx = FRUITS.index(fruit)
+        crop_alt = int(type_p[:3].argmax())
+        mobile_alt = int(np.argmax(supports))
+        if crop_alt != orig_idx and crop_alt == mobile_alt:
+            alt_score = float(type_p[crop_alt]) + supports[crop_alt]
+            orig_score = float(type_p[orig_idx]) + supports[orig_idx]
+            if alt_score >= 0.72 and alt_score > orig_score:
+                fruit = FRUITS[crop_alt]
 
         idx = FRUITS.index(fruit)
         q = float(type_p[idx])
@@ -308,8 +361,12 @@ class Engine:
         if row.get("tumpang_tindih_benda"):
             return fruit if (same and q >= 0.70 and d >= 0.35) else None
 
-        mobile_agrees = self.names[int(mobile_p.argmax())].startswith(fruit + "_")
-        support = float(mobile_p[self.stage_index[fruit]].sum())
+        mobile_agrees = mobile_top.startswith(fruit + "_")
+        support = supports[idx]
+
+        # Verifikasi gabungan untuk kandidat YOLO ambang rendah (conf >= 0.12)
+        if d >= 0.12 and q >= 0.40 and support >= 0.40:
+            return fruit
 
         if fruit == "tomat":
             if not row.get("tomat_lain") and type_p[3] >= latar_limit and d < 0.55:
@@ -321,6 +378,8 @@ class Engine:
             return fruit if (d >= 0.25 and type_p[3] < latar_limit) else None
 
         if fruit == "mangga":
+            if d >= 0.25 and (q >= 0.45 or support >= 0.45):
+                return fruit
             if row.get("resolusi_tinggi_saja"):
                 return fruit if (same and q >= 0.45) else None
             if row.get("mangga_lain") and d > 0.16 and type_p[3] < latar_limit:
@@ -337,9 +396,9 @@ class Engine:
             return fruit if (d >= 0.20 and not conflict) else None
 
         # Jalur pisang
-        if type_p[3] >= (0.82 if camera else 0.85):
+        if float(type_p[3]) >= latar_limit:
             return None
-        if row["sumber"] == "detektor pisang":
+        if row.get("sumber") in {"detektor pisang", "FALLBACK"}:
             return fruit if (row["pendamping"] >= 0.38 and ((same and q >= 0.22) or row["pendamping"] >= 0.60)) else None
         if d >= 0.10 and row["pendamping"] >= 0.75 and q >= 0.14:
             return fruit
@@ -357,6 +416,12 @@ class Engine:
         if len(bananas) < 2:
             return items
 
+        img_area = max(1, image.width * image.height)
+
+        def dominant_tone(box):
+            green_ratio, yellow_ratio, _, _ = hsv_color_ratios(image.crop(box))
+            return yellow_ratio - green_ratio
+
         merged = True
         while merged:
             merged = False
@@ -367,24 +432,31 @@ class Engine:
                     continue
                 curr = dict(bananas[i])
                 box = list(curr["xyxy"])
+                tone_curr = dominant_tone(box)
                 for j in range(i + 1, len(bananas)):
                     if j in used:
                         continue
                     other_box = bananas[j]["xyxy"]
-                    if boxes_adjacent(box, other_box, pad_ratio=0.14):
-                        box = [
-                            min(box[0], other_box[0]),
-                            min(box[1], other_box[1]),
-                            max(box[2], other_box[2]),
-                            max(box[3], other_box[3]),
-                        ]
-                        curr["skor_yolo"] = max(curr["skor_yolo"] or 0.0, bananas[j]["skor_yolo"] or 0.0)
-                        curr["pendamping"] = max(curr["pendamping"], bananas[j]["pendamping"])
-                        curr["skor_jenis"] = max(curr["skor_jenis"], bananas[j]["skor_jenis"])
-                        used.add(j)
-                        merged = True
-                if i in used or any(j in used for j in range(len(bananas))):
-                    curr["xyxy"] = box
+                    if not boxes_adjacent(box, other_box, pad_ratio=0.10):
+                        continue
+                    cand_box = [
+                        min(box[0], other_box[0]),
+                        min(box[1], other_box[1]),
+                        max(box[2], other_box[2]),
+                        max(box[3], other_box[3]),
+                    ]
+                    if area(cand_box) > 0.45 * img_area:
+                        continue
+                    if abs(tone_curr - dominant_tone(other_box)) >= 0.35:
+                        continue
+                    box = cand_box
+                    tone_curr = dominant_tone(box)
+                    curr["skor_yolo"] = max(curr["skor_yolo"] or 0.0, bananas[j]["skor_yolo"] or 0.0)
+                    curr["pendamping"] = max(curr["pendamping"], bananas[j]["pendamping"])
+                    curr["skor_jenis"] = max(curr["skor_jenis"], bananas[j]["skor_jenis"])
+                    used.add(j)
+                    merged = True
+                curr["xyxy"] = box
                 next_list.append(curr)
             bananas = next_list
 
@@ -400,6 +472,9 @@ class Engine:
 
     def analyze(self, image, camera=False, raw=None):
         raw = self.yolo_candidates(image, camera=camera) if raw is None else raw
+        for r in raw:
+            sumber_raw = "FALLBACK" if (r.get("sumber") == "FALLBACK" or r.get("skor_yolo") is None or r.get("pass_penyelamat")) else "YOLO"
+            print(f"[DEBUG] KANDIDAT sumber={sumber_raw} | YOLO={r.get('jenis_yolo')}({r.get('skor_yolo') or 0:.2f}) | xyxy={r.get('xyxy')}")
         rows = self.candidates(image, camera, raw)
         if not rows:
             if raw:
@@ -435,15 +510,21 @@ class Engine:
             if len(all_p) != 2 * len(chunk):
                 raise ValueError("MobileNet mengembalikan jumlah prediksi yang tidak sesuai.")
             for j, (row, q, p) in enumerate(zip(chunk, scores, all_p[:len(chunk)])):
+                label = self.names[int(p.argmax())]
+                resolved_fruit = None
+                grade = None
+                sumber_tag = "FALLBACK" if (row.get("sumber") == "FALLBACK" or row.get("skor_yolo") is None or row.get("pass_penyelamat")) else "YOLO"
                 if row["jenis_yolo"] != "tomat" and base_scores is not None and base_scores[j, 3] >= 0.88:
                     rejected_notes.append((row["skor_yolo"] or 0, f"{row['jenis_yolo']} YOLO {row['skor_yolo'] or 0:.2f}, dasar_latar {base_scores[j, 3]:.2f}"))
-                    continue
-                resolved_fruit = self.resolve_fruit_and_accept(row, q, p, crops[j], camera)
+                else:
+                    resolved_fruit = self.resolve_fruit_and_accept(row, q, p, crops[j], camera)
+                    if resolved_fruit is None:
+                        rejected_notes.append((row["skor_yolo"] or 0, f"{row['jenis_yolo']} YOLO {row['skor_yolo'] or 0:.2f}, latar {q[3]:.2f}"))
+                    else:
+                        grade = self.grade(resolved_fruit, p, all_p[j + len(chunk)], crops[j], feat[j])
+                print(f"[DEBUG] sumber={sumber_tag} | YOLO={row['jenis_yolo']}({row['skor_yolo'] or 0:.2f}) | CropHead={dict(zip(TYPES, np.round(q, 2)))} | MobileNet={label}({p.max():.2f}) -> HASIL={resolved_fruit} | {grade}")
                 if resolved_fruit is None:
-                    rejected_notes.append((row["skor_yolo"] or 0, f"{row['jenis_yolo']} YOLO {row['skor_yolo'] or 0:.2f}, latar {q[3]:.2f}"))
                     continue
-                grade = self.grade(resolved_fruit, p, all_p[j + len(chunk)], crops[j], feat[j])
-                label = self.names[int(p.argmax())]
                 row.update(jenis=resolved_fruit, jenis_sepakat=label.startswith(resolved_fruit + "_"),
                            label_mobilenet=label, skor_mobilenet=float(p.max()),
                            skor_jenis=float(q[FRUITS.index(resolved_fruit)]),
@@ -472,12 +553,12 @@ class Engine:
             is_duplicate = False
             contained_children = 0
             for s in final:
-                if iou(r["xyxy"], s["xyxy"]) >= 0.36:
+                if iou(r["xyxy"], s["xyxy"]) >= 0.30:
                     is_duplicate = True
                     break
                 inter = intersection(r["xyxy"], s["xyxy"])
                 smaller = min(area(r["xyxy"]), area(s["xyxy"]))
-                if smaller > 0 and inter / smaller >= 0.62:
+                if smaller > 0 and inter / smaller >= 0.55:
                     is_duplicate = True
                     break
                 if area(s["xyxy"]) > 0 and inter / area(s["xyxy"]) >= 0.60:

@@ -159,10 +159,12 @@
     }
 
     .wrap {
+      width: 100%;
       max-width: 1120px;
       margin: 0 auto;
       padding-left: 28px;
       padding-right: 28px;
+      box-sizing: border-box;
     }
 
     /* One-time hero entrance */
@@ -798,6 +800,9 @@
       grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
       gap: 22px;
       align-items: start;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
     }
 
     .card-surface {
@@ -806,6 +811,8 @@
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
       min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
     }
 
     .stage-column {
@@ -813,6 +820,8 @@
       flex-direction: column;
       gap: 18px;
       min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
     }
 
     .controls-box {
@@ -1182,7 +1191,11 @@
 
     /* Right Column: Ledger */
     .ledger-card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       overflow: hidden;
+      box-sizing: border-box;
     }
 
     .ledger-top {
@@ -1228,6 +1241,17 @@
 
     .ledger-body {
       padding: 18px 20px 22px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    #result {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
     }
 
     .empty-state {
@@ -1269,16 +1293,24 @@
 
     .result-list {
       margin: 0;
-      padding: 0 2px 0 0;
+      padding: 2px 6px 2px 0;
       list-style: none;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      width: 100%;
+      max-width: 100%;
       max-height: 62vh;
       overflow-y: auto;
+      overflow-x: hidden;
     }
 
     .result-card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      box-sizing: border-box;
       padding: 15px 16px;
       border: 1px solid var(--border-soft);
       border-radius: var(--radius-md);
@@ -1297,6 +1329,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      width: 100%;
+      min-width: 0;
     }
 
     .result-ident {
@@ -1304,9 +1338,11 @@
       align-items: center;
       gap: 9px;
       min-width: 0;
+      flex: 1 1 auto;
     }
 
     .result-index {
+      flex-shrink: 0;
       font-family: var(--font-mono);
       font-size: 0.74rem;
       font-weight: 600;
@@ -1331,6 +1367,8 @@
       font-weight: 700;
       color: var(--ink-primary);
       text-transform: capitalize;
+      min-width: 0;
+      overflow-wrap: break-word;
     }
 
     .ripeness-tag {
@@ -1343,6 +1381,9 @@
       font-weight: 700;
       text-transform: capitalize;
       border: 1px solid transparent;
+      flex-shrink: 0;
+      max-width: 100%;
+      white-space: nowrap;
     }
 
     .ripeness-dot {
@@ -1398,16 +1439,22 @@
 
     .conf-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
+      gap: 4px 8px;
       margin-bottom: 5px;
       font-size: 0.78rem;
+      width: 100%;
+      min-width: 0;
     }
 
     .conf-label {
       color: var(--ink-secondary);
       font-weight: 600;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow-wrap: break-word;
     }
 
     .conf-val {
@@ -1415,6 +1462,8 @@
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--ink-primary);
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .conf-track {
@@ -1460,6 +1509,9 @@
       font-size: 0.81rem;
       line-height: 1.5;
       color: var(--ink-secondary);
+      width: 100%;
+      max-width: 100%;
+      overflow-wrap: break-word;
     }
 
     .advice-label {
@@ -1544,7 +1596,7 @@
       }
 
       .spotlight-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 10px;
       }
 
@@ -1555,7 +1607,7 @@
 
       .trio-grid,
       .workbench {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .color-card {
@@ -1983,7 +2035,7 @@
             </div>
 
             <!-- Right Column: Inspection Ledger -->
-            <div class="card-surface ledger-card" data-aos="fade-left" style="--aos-delay: 140ms">
+            <div class="card-surface ledger-card" data-aos="fade-up" style="--aos-delay: 140ms">
               <div class="ledger-top">
                 <h3 class="panel-title">Hasil Inspeksi</h3>
 
