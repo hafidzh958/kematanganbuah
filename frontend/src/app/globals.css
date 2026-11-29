@@ -1,25 +1,28 @@
 :root {
-      /* Organas-inspired Crimson & Warm Blush-Cream Editorial Palette */
-      --frame-crimson: #821629;
-      --burgundy-deep: #6b1222;
-      --burgundy-hover: #530d1a;
-      --sheet-cream: #fff8f1;
+      /* Sunlit Golden Yellow & Warm Ivory Editorial Palette */
+      --frame-crimson: #f2be32;
+      --surface-yellow: #f4c430;
+      --burgundy-deep: #24190a;
+      --burgundy-hover: #3b2a12;
+      --sheet-cream: #fffdf5;
       --surface-white: #ffffff;
-      --surface-blush: #f8ece3;
+      --surface-blush: #fef4d6;
 
-      /* Vermilion Display & Ink */
-      --vermilion: #c42c1a;
-      --vermilion-hover: #9f2113;
-      --vermilion-soft: #fde8e4;
-      --ink-primary: #2a1418;
-      --ink-secondary: #5c3c42;
-      --ink-on-dark: #fff6ee;
-      --ink-on-dark-muted: #e6c9ce;
+      /* Ripe Mango Burnt-Orange Display & Espresso Ink */
+      --vermilion: #c9580c;
+      --vermilion-hover: #a64607;
+      --vermilion-soft: #fff1e0;
+      --ink-primary: #24190a;
+      --ink-secondary: #5c492c;
+      --ink-on-yellow: #24190a;
+      --ink-on-yellow-muted: #4f3a18;
+      --ink-on-dark: #fffaf0;
+      --ink-on-dark-muted: #dfd3bd;
 
       /* Fruit Color-Block Cards */
-      --card-mango: #6b1222;
-      --card-banana: #c9301c;
-      --card-tomato: #9ab33b;
+      --card-mango: #f4c430;
+      --card-banana: #d95d1e;
+      --card-tomato: #8fad32;
       --card-tomato-ink: #1c2608;
 
       /* Ripeness Semantics (WCAG AA >= 4.5:1) */
@@ -40,14 +43,14 @@
       --ripe-uncertain-bar: #756367;
 
       /* Borders & Radii */
-      --border-soft: rgba(107, 18, 34, 0.13);
-      --border-mid: rgba(107, 18, 34, 0.24);
+      --border-soft: rgba(36, 25, 10, 0.12);
+      --border-mid: rgba(36, 25, 10, 0.24);
       --radius-sheet: 26px;
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 8px;
-      --shadow-fruit: 0 18px 28px rgba(42, 20, 24, 0.22);
-      --shadow-card: 0 2px 8px rgba(42, 20, 24, 0.05), 0 10px 26px rgba(107, 18, 34, 0.06);
+      --shadow-fruit: 0 18px 28px rgba(36, 25, 10, 0.2);
+      --shadow-card: 0 2px 8px rgba(36, 25, 10, 0.05), 0 10px 26px rgba(36, 25, 10, 0.07);
 
       /* Fonts */
       --font-display: "Cormorant Garamond", Georgia, serif;
@@ -443,7 +446,7 @@
       letter-spacing: 0.06em;
     }
 
-    /* Deep Burgundy Semicircle Rising from Bottom */
+    /* Golden Yellow Semicircle Rising from Bottom */
     .burgundy-dome {
       position: absolute;
       left: 0;
@@ -453,19 +456,19 @@
       width: 540px;
       height: 540px;
       border-radius: 50%;
-      background-color: var(--burgundy-deep);
+      background-color: var(--surface-yellow);
       display: flex;
       flex-direction: column;
       align-items: center;
       padding-top: 98px;
-      color: var(--ink-on-dark);
+      color: var(--ink-on-yellow);
     }
 
     .dome-inner-ring {
       position: absolute;
       inset: 42px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 246, 238, 0.14);
+      border: 1px solid rgba(36, 25, 10, 0.15);
       pointer-events: none;
     }
 
@@ -486,14 +489,14 @@
       font-size: 2rem;
       font-weight: 600;
       line-height: 1.05;
-      color: var(--ink-on-dark);
+      color: var(--ink-on-yellow);
     }
 
     .dome-fruit-desc {
       margin: 0;
       font-size: 0.83rem;
       line-height: 1.5;
-      color: var(--ink-on-dark-muted);
+      color: var(--ink-on-yellow-muted);
     }
 
     .dome-actions {
@@ -507,19 +510,20 @@
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 246, 238, 0.3);
-      background-color: rgba(255, 246, 238, 0.08);
-      color: #ffffff;
+      border: 1px solid rgba(36, 25, 10, 0.28);
+      background-color: rgba(255, 253, 245, 0.45);
+      color: var(--ink-on-yellow);
       font-size: 1rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background-color 140ms ease, transform 120ms ease;
+      transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
     }
 
     .wheel-nav-btn:hover {
       background-color: var(--vermilion);
       border-color: var(--vermilion);
+      color: #ffffff;
       transform: translateY(-1px);
     }
 
@@ -530,8 +534,8 @@
       min-height: 44px;
       padding: 0 18px;
       border-radius: 999px;
-      background-color: var(--sheet-cream);
-      color: var(--burgundy-deep);
+      background-color: var(--burgundy-deep);
+      color: var(--sheet-cream);
       text-decoration: none;
       font-size: 0.78rem;
       font-weight: 700;
@@ -738,7 +742,7 @@
 
     .color-card--mango {
       background-color: var(--card-mango);
-      color: var(--ink-on-dark);
+      color: var(--ink-on-yellow);
     }
 
     .color-card--banana {
@@ -1139,7 +1143,7 @@
       justify-content: center;
       min-height: 360px;
       border-radius: var(--radius-md);
-      background-color: #240c12;
+      background-color: #1f1910;
       overflow: hidden;
       padding: 12px;
     }
@@ -1270,18 +1274,18 @@
 
     .ledger-top {
       padding: 20px 22px 16px;
-      background-color: var(--burgundy-deep);
-      color: var(--ink-on-dark);
+      background-color: var(--surface-yellow);
+      color: var(--ink-on-yellow);
     }
 
     .ledger-top .panel-title {
-      color: var(--ink-on-dark);
+      color: var(--ink-on-yellow);
     }
 
     .ledger-metrics {
       margin-top: 14px;
       padding-top: 12px;
-      border-top: 1px solid rgba(255, 246, 238, 0.16);
+      border-top: 1px solid rgba(36, 25, 10, 0.16);
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
@@ -1295,7 +1299,7 @@
       margin: 0;
       font-size: 0.74rem;
       font-weight: 600;
-      color: var(--ink-on-dark-muted);
+      color: var(--ink-on-yellow-muted);
       line-height: 1.3;
     }
 
@@ -1306,7 +1310,7 @@
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       line-height: 1.05;
-      color: #ffffff;
+      color: var(--ink-on-yellow);
     }
 
     .ledger-body {
@@ -1551,13 +1555,13 @@
     }
 
     /* =========================================================================
-       6. MONUMENTAL BURGUNDY FOOTER (Frames 00:32 - 00:33)
+       6. MONUMENTAL GOLDEN YELLOW FOOTER (Frames 00:32 - 00:33)
        ========================================================================= */
     .site-footer {
       position: relative;
       z-index: 45;
-      background-color: var(--burgundy-deep);
-      color: var(--ink-on-dark);
+      background-color: var(--surface-yellow);
+      color: var(--ink-on-yellow);
       padding: 64px 0 36px;
     }
 
@@ -1567,7 +1571,7 @@
       font-weight: 600;
       line-height: 0.92;
       letter-spacing: 0.01em;
-      color: #e4452f;
+      color: var(--ink-on-yellow);
       margin: 0;
     }
 
@@ -1575,19 +1579,20 @@
       display: block;
       font-style: italic;
       font-weight: 500;
+      color: var(--vermilion);
     }
 
     .footer-bottom {
       margin-top: 42px;
       padding-top: 22px;
-      border-top: 1px solid rgba(255, 246, 238, 0.16);
+      border-top: 1px solid rgba(36, 25, 10, 0.16);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 14px 24px;
       font-size: 0.82rem;
-      color: var(--ink-on-dark-muted);
+      color: var(--ink-on-yellow-muted);
     }
 
     .footer-nav {
@@ -1600,7 +1605,7 @@
     }
 
     .footer-nav a {
-      color: var(--ink-on-dark);
+      color: var(--ink-on-yellow);
       text-decoration: none;
       font-weight: 600;
       display: inline-flex;
@@ -1609,7 +1614,7 @@
     }
 
     .footer-nav a:hover {
-      color: #ff9c8a;
+      color: var(--vermilion);
     }
 
     /* =========================================================================
