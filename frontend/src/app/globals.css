@@ -449,10 +449,11 @@
     /* Golden Yellow Semicircle Rising from Bottom */
     .burgundy-dome {
       position: absolute;
-      left: 0;
-      right: 0;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
       bottom: -245px;
-      margin: 0 auto;
+      margin: 0;
       width: 540px;
       height: 540px;
       border-radius: 50%;
@@ -1707,19 +1708,22 @@
       }
 
       .wheel-arc-svg {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
         width: 100%;
-        max-width: 430px;
+        max-width: 100%;
       }
 
       .wheel-arc-text {
-        font-size: 44px;
+        font-size: 36px;
       }
 
       .burgundy-dome {
-        width: min(350px, 94vw);
-        height: min(350px, 94vw);
+        width: min(320px, 92%);
+        height: min(320px, 92vw);
         bottom: -115px;
-        padding-top: 62px;
+        padding-top: 60px;
       }
 
       .dome-inner-ring {
@@ -1953,10 +1957,10 @@
       }
 
       .burgundy-dome {
-        width: 96vw;
-        height: 96vw;
-        bottom: -112px;
-        padding-top: 56px;
+        width: 92%;
+        height: 92vw;
+        bottom: -110px;
+        padding-top: 54px;
       }
 
       .mode-tab {
