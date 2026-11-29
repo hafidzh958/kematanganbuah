@@ -449,11 +449,10 @@
     /* Golden Yellow Semicircle Rising from Bottom */
     .burgundy-dome {
       position: absolute;
-      left: 50%;
-      right: auto;
-      transform: translateX(-50%);
+      left: 0;
+      right: 0;
       bottom: -245px;
-      margin: 0;
+      margin: 0 auto;
       width: 540px;
       height: 540px;
       border-radius: 50%;
@@ -1708,9 +1707,7 @@
       }
 
       .wheel-arc-svg {
-        left: 50%;
-        right: auto;
-        transform: translateX(-50%);
+        inset: 0;
         width: 100%;
         max-width: 100%;
       }
