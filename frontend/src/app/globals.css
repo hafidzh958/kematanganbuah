@@ -309,7 +309,7 @@
       position: sticky;
       top: 0;
       z-index: 60;
-      background-color: rgba(255, 248, 241, 0.94);
+      background-color: rgba(255, 253, 245, 0.95);
       border-bottom: 1px solid var(--border-soft);
       backdrop-filter: blur(8px);
     }
@@ -1622,7 +1622,11 @@
        ========================================================================= */
     @media (max-width: 980px) {
       .nav-bar {
-        grid-template-columns: auto 1fr auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 64px;
       }
 
       .nav-links {
@@ -1630,7 +1634,9 @@
       }
 
       .brand-center {
-        align-items: flex-start;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
       }
 
       .spotlight-grid {
@@ -1649,7 +1655,7 @@
       }
 
       .color-card {
-        min-height: 320px;
+        min-height: 300px;
       }
 
       .stack-panel {
@@ -1663,62 +1669,191 @@
     }
 
     @media (max-width: 680px) {
+      html,
       body {
-        padding: 10px;
+        overflow-x: hidden;
+      }
+
+      body {
+        padding: 8px;
       }
 
       .page-sheet {
-        border-radius: 18px;
+        border-radius: 16px;
       }
 
       .wrap {
-        padding-left: 16px;
-        padding-right: 16px;
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .nav-bar {
+        min-height: 58px;
+      }
+
+      .nav-cta {
+        min-height: 38px;
+        padding: 0 14px;
+        font-size: 0.72rem;
       }
 
       .wheel-hero {
-        min-height: 450px;
-        padding-top: 16px;
+        min-height: 440px;
+        padding-top: 12px;
       }
 
       .wheel-stage {
-        height: 420px;
+        height: 428px;
+      }
+
+      .wheel-arc-svg {
+        width: 100%;
+        max-width: 430px;
       }
 
       .wheel-arc-text {
-        font-size: 46px;
+        font-size: 44px;
       }
 
       .burgundy-dome {
-        width: min(330px, 90vw);
-        height: min(330px, 90vw);
-        bottom: -120px;
-        padding-top: 58px;
+        width: min(350px, 94vw);
+        height: min(350px, 94vw);
+        bottom: -115px;
+        padding-top: 62px;
+      }
+
+      .dome-inner-ring {
+        inset: 26px;
+      }
+
+      .dome-content {
+        max-width: 260px;
+        padding: 0 14px;
+        gap: 7px;
+      }
+
+      .dome-fruit-name {
+        font-size: 1.55rem;
+      }
+
+      .dome-fruit-desc {
+        font-size: 0.78rem;
+        line-height: 1.45;
+      }
+
+      .dome-actions {
+        margin-top: 4px;
+        gap: 6px;
+      }
+
+      .wheel-nav-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 0.9rem;
+      }
+
+      .dome-cta {
+        min-height: 38px;
+        padding: 0 14px;
+        font-size: 0.72rem;
       }
 
       .wheel-fruit-btn[data-pos="center"] {
-        top: 28px;
-        width: 158px;
+        top: 32px;
+        width: 136px;
       }
 
       .wheel-fruit-btn[data-pos="left"] {
-        left: 6%;
-        top: 168px;
-        width: 96px;
+        left: 13%;
+        top: 146px;
+        width: 78px;
       }
 
       .wheel-fruit-btn[data-pos="right"] {
-        left: 94%;
-        top: 168px;
-        width: 96px;
+        left: 87%;
+        top: 146px;
+        width: 78px;
+      }
+
+      .spotlight-section {
+        padding: 44px 0 48px;
+      }
+
+      .spotlight-fruit-img {
+        max-width: 220px;
+      }
+
+      .fruit-pills {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .fruit-pill-btn {
+        min-height: 40px;
+        padding: 0 16px;
+        font-size: 0.8rem;
       }
 
       .spotlight-meta {
         grid-template-columns: 1fr;
+        margin-top: 24px;
+        padding-top: 16px;
+        gap: 14px;
+      }
+
+      .trio-section {
+        padding: 12px 0 48px;
+      }
+
+      .trio-grid {
+        gap: 14px;
+      }
+
+      .color-card {
+        min-height: 270px;
+        padding: 20px 18px;
+      }
+
+      .color-card-media img {
+        max-width: 170px;
+      }
+
+      .color-card-title {
+        font-size: 1.6rem;
+      }
+
+      .detector-section {
+        padding: 40px 0 56px;
+      }
+
+      .detector-head {
+        margin-bottom: 18px;
+        gap: 12px;
+      }
+
+      .section-h2 {
+        font-size: clamp(1.65rem, 7vw, 2.2rem);
+      }
+
+      .section-desc {
+        font-size: 0.86rem;
+      }
+
+      .system-readout {
+        font-size: 0.75rem;
+        padding: 7px 12px;
       }
 
       .controls-box {
-        padding: 16px;
+        padding: 14px;
+      }
+
+      .controls-head {
+        gap: 10px;
+      }
+
+      .panel-title {
+        font-size: 1.25rem;
       }
 
       .mode-tabs {
@@ -1727,8 +1862,16 @@
 
       .mode-tab {
         flex: 1 1 50%;
-        padding: 0 10px;
-        font-size: 0.8rem;
+        min-height: 40px;
+        padding: 0 8px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+      }
+
+      .dropzone,
+      .camera-panel {
+        padding: 14px;
+        gap: 12px;
       }
 
       .dropzone .btn-primary,
@@ -1737,8 +1880,88 @@
         width: 100%;
       }
 
+      .viewport-card {
+        padding: 12px;
+      }
+
       .viewport-frame {
-        min-height: 250px;
+        min-height: 240px;
+        padding: 8px;
+      }
+
+      .viewport-placeholder {
+        padding: 20px 12px;
+      }
+
+      .ledger-top {
+        padding: 16px;
+      }
+
+      .ledger-metrics {
+        gap: 8px;
+      }
+
+      .metric-label {
+        font-size: 0.68rem;
+      }
+
+      .metric-value {
+        font-size: 1.15rem;
+      }
+
+      .site-footer {
+        padding: 40px 0 28px;
+      }
+
+      .footer-monument {
+        font-size: clamp(2.1rem, 11vw, 3.2rem);
+      }
+
+      .footer-bottom {
+        margin-top: 24px;
+        padding-top: 16px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .footer-nav {
+        gap: 2px 14px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .wheel-stage {
+        height: 405px;
+      }
+
+      .wheel-fruit-btn[data-pos="center"] {
+        width: 122px;
+        top: 30px;
+      }
+
+      .wheel-fruit-btn[data-pos="left"] {
+        left: 14%;
+        top: 138px;
+        width: 68px;
+      }
+
+      .wheel-fruit-btn[data-pos="right"] {
+        left: 86%;
+        top: 138px;
+        width: 68px;
+      }
+
+      .burgundy-dome {
+        width: 96vw;
+        height: 96vw;
+        bottom: -112px;
+        padding-top: 56px;
+      }
+
+      .mode-tab {
+        font-size: 0.74rem;
+        gap: 5px;
       }
     }
 
