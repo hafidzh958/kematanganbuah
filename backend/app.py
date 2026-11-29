@@ -36,7 +36,14 @@ def create_app(engine, directory):
         except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
             return jsonify(error="Foto gagal dibaca."), 400
         with model_lock:
-            record = engine.analyze(rgb, camera=mode == "kamera")
+            try:
+                record = engine.analyze(rgb, camera=mode == "kamera")
+            except RuntimeError as exc:
+                if "not enough memory" in str(exc).lower():
+                    return jsonify(error="RAM perangkat sedang penuh saat memproses gambar. Tutup beberapa tab browser lalu coba lagi."), 503
+                return jsonify(error=f"Gagal menganalisis gambar: {exc}"), 500
+            except Exception as exc:
+                return jsonify(error=f"Gagal menganalisis gambar: {exc}"), 500
         if mode == "unggah":
             pic = io.BytesIO()
             preview(rgb, record).save(pic, "JPEG", quality=90)

@@ -1,9 +1,23 @@
+# Python
 venv/
+.venv/
 __pycache__/
-*.pyc
-*.pt
-*.keras
-*.pth
-*.h5
-*.onnx
-*.zip
+*.py[cod]
+*$py.class
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# OS / Editor
+.DS_Store
+Thumbs.db
