@@ -18,9 +18,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Periksa Buah | Deteksi Kematangan Mangga, Pisang & Tomat",
+  title: "Matangin | Deteksi Kematangan Mangga, Pisang & Tomat",
   description:
-    "Sistem deteksi dan klasifikasi tingkat kematangan buah Mangga, Pisang, dan Tomat secara visual (Mentah, Setengah Matang, Matang, Belum Pasti).",
+    "Matangin — Sistem deteksi dan klasifikasi tingkat kematangan buah Mangga, Pisang, dan Tomat secara visual (Mentah, Setengah Matang, Matang, Belum Pasti).",
 };
 
 export default function RootLayout({

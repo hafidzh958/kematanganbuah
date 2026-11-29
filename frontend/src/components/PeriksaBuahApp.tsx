@@ -805,12 +805,12 @@ export default function PeriksaBuahApp() {
                   transform="rotate(68 32 19)"
                 />
               </svg>
-              <span className="brand-wordmark">Periksa Buah</span>
+              <span className="brand-wordmark">Matangin</span>
             </a>
 
             <div className="nav-right">
               <a href="#detektor" className="nav-cta">
-                Mulai Periksa
+                Mulai Cek
               </a>
             </div>
           </nav>
@@ -822,7 +822,7 @@ export default function PeriksaBuahApp() {
             className="wheel-hero stack-panel stack-panel--1"
           >
             <h1 className="sr-only">
-              Periksa Buah: Deteksi Kematangan Mangga, Pisang, dan Tomat
+              Matangin: Deteksi Kematangan Mangga, Pisang, dan Tomat
             </h1>
 
             <div className="wheel-stage stack-panel-inner enter-1">
@@ -893,7 +893,7 @@ export default function PeriksaBuahApp() {
                       &#8592;
                     </button>
                     <a href="#detektor" className="dome-cta">
-                      Periksa Buah
+                      Cek Kematangan
                     </a>
                     <button
                       id="wheel-next"
@@ -1027,7 +1027,7 @@ export default function PeriksaBuahApp() {
                           </p>
                         </div>
                         <a href="#detektor" className="color-card-link">
-                          Periksa
+                          Cek
                         </a>
                       </div>
                     </article>
@@ -1045,7 +1045,7 @@ export default function PeriksaBuahApp() {
             <div className="wrap stack-panel-inner">
               <div className="detector-head" data-aos="fade-up">
                 <div>
-                  <h2 className="section-h2">Periksa Buah Sekarang</h2>
+                  <h2 className="section-h2">Cek Kematangan Sekarang</h2>
                   <p className="section-desc">
                     Unggah foto dari perangkat atau nyalakan kamera langsung
                     untuk melihat status kematangan dan saran penyimpanan.
@@ -1514,7 +1514,7 @@ export default function PeriksaBuahApp() {
         <footer className="site-footer">
           <div className="wrap">
             <p className="footer-monument" data-aos="fade-up">
-              PERIKSA BUAH
+              MATANGIN
               <em>Mangga, Pisang &amp; Tomat</em>
             </p>
 
