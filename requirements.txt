@@ -1,0 +1,9 @@
+flask>=3.0.0
+ultralytics>=8.3.0
+tensorflow>=2.15.0
+torch
+torchvision
+opencv-python<5
+scikit-learn
+pillow
+numpy

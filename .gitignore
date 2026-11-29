@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+*.pt
+*.keras
+*.pth
+*.h5
+*.onnx
+*.zip
